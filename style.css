@@ -1488,3 +1488,79 @@ button, input, select, textarea {
         height: 260px;
     }
 }
+/* ==========================================================================
+   CORRECTIF MOBILE : HERO SOUS LE HEADER + LOCALISATION (FIELDSET)
+   ========================================================================== */
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.contact-wrapper,
+.contact-card,
+.contact-form,
+.form-row,
+.form-group,
+.location-box {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.location-box {
+    width: 100%;
+    overflow: hidden;
+}
+
+.location-box legend {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.location-help,
+.location-status,
+.contact-method div,
+.contact-method a,
+.contact-method p {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+/* Espace propre entre la barre fixe et "ARTISAN PLOMBIER • TOGO" */
+.hero {
+    padding-top: 6.5rem;
+}
+
+@media screen and (max-width: 480px) {
+    .hero {
+        padding: 6.2rem 1rem 2.75rem 1rem;
+    }
+
+    .contact-section {
+        padding: 3.5rem 0.85rem;
+    }
+
+    .contact-form {
+        padding: 1.35rem 1rem;
+    }
+
+    .contact-card {
+        padding: 1.25rem 1rem;
+    }
+
+    .location-box {
+        padding: 0.9rem 0.75rem;
+    }
+
+    .location-actions .btn {
+        width: 100%;
+    }
+}
