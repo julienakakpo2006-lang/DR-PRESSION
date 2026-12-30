@@ -3,75 +3,341 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Espace Professionnel Plombier | Dr PRESSION</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
+    <title>Administration | Dr PRESSION</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="logo-dr-pression.png?v=2">
+    <link rel="shortcut icon" type="image/png" href="logo-dr-pression.png?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="admin.css">
 </head>
-<body class="admin-body">
+<body class="admin-body water-bg-page">
 
-    <!-- Écran de connexion Plombier -->
+    <!-- Écran de connexion sécurisé Supabase Auth -->
     <div id="loginScreen" class="admin-login-wrapper">
         <div class="login-card">
             <div class="login-header">
-                <i class="fa-solid fa-user-shield"></i>
-                <h2>Espace Plombier</h2>
-                <p>HOUNZE JUSTIN - Dr PRESSION</p>
+                <div class="login-icon-badge login-logo-wrap">
+                    <img src="logo-dr-pression.png" alt="Logo Dr PRESSION" class="admin-logo-img" style="height:64px;width:auto;max-width:150px;object-fit:contain;">
+                </div>
+                <h2>Espace Administrateur</h2>
+                <p>HOUNZE JUSTIN • Dr PRESSION</p>
             </div>
-            <form id="adminLoginForm">
-                <div id="loginError" class="alert-box danger" style="display: none;"></div>
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label for="adminUsername">Identifiant</label>
-                    <input type="text" id="adminUsername" required placeholder="Entrer votre Identifiant" autocomplete="off">
+            <form id="adminLoginForm" novalidate>
+                <div id="loginError" class="alert-box danger" style="display: none;" role="alert"></div>
+                <div class="form-group">
+                    <label for="adminEmail">Adresse e-mail administrateur</label>
+                    <input type="email" id="adminEmail" required placeholder="exemple@gmail.com" autocomplete="username">
                 </div>
-                <div class="form-group" style="margin-bottom: 1.5rem;">
+                <div class="form-group">
                     <label for="adminPassword">Mot de passe</label>
-                    <input type="password" id="adminPassword" required placeholder="Entrer votre mot de passe" autocomplete="off">
+                    <input type="password" id="adminPassword" required placeholder="Votre mot de passe" autocomplete="current-password">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+                <button type="submit" id="loginBtn" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Se connecter</span>
+                </button>
             </form>
-            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem;">
-                <a href="index.html">← Retour au site Dr PRESSION</a>
+            <p class="login-back-link">
+                <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Retour au site Dr PRESSION</a>
             </p>
         </div>
     </div>
 
     <!-- Interface d'administration -->
-    <div id="dashboardScreen" class="admin-dashboard" style="display: none;">
+    <div id="dashboardScreen" class="admin-app" style="display: none;">
+        <!-- En-tête -->
         <header class="admin-header">
-            <div class="admin-header-content">
+            <div class="admin-header-left">
+                <button type="button" id="adminMenuBtn" class="admin-menu-btn" aria-label="Ouvrir le menu" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
                 <div class="admin-brand">
-                    <i class="fa-solid fa-droplet"></i>
-                    <span>Dr PRESSION • Panneau Plombier</span>
+                    <img src="logo-dr-pression.png" alt="Logo Dr PRESSION" class="admin-header-logo" style="height:36px;width:auto;max-width:110px;object-fit:contain;">
+                    <span>Dr PRESSION <small>Admin</small></span>
                 </div>
-                <div class="admin-user-nav">
-                    <span><i class="fa-solid fa-circle-user"></i> HOUNZE JUSTIN</span>
-                    <button id="logoutBtn" class="btn-logout"><i class="fa-solid fa-power-off"></i> Déconnexion</button>
-                </div>
+            </div>
+            <div class="admin-header-right">
+                <span class="admin-user-email" id="adminUserEmail"></span>
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="admin-site-link" title="Voir le site public">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Site</span>
+                </a>
+                <button type="button" id="logoutBtn" class="btn-logout">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Déconnexion</span>
+                </button>
             </div>
         </header>
 
-        <div class="admin-layout">
-            <aside class="conversations-sidebar">
-                <div class="sidebar-header">
-                    <h3>Demandes Clients</h3>
-                    <button id="refreshListBtn" class="btn-icon" title="Rafraîchir"><i class="fa-solid fa-rotate-right"></i></button>
+        <div class="admin-shell">
+            <!-- Fond sombre mobile pour le menu -->
+            <div class="admin-sidebar-overlay" id="adminSidebarOverlay"></div>
+
+            <!-- Menu latéral -->
+            <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigation administration">
+                <div class="admin-sidebar-head">
+                    <span>Navigation</span>
+                    <button type="button" id="adminSidebarClose" class="admin-sidebar-close" aria-label="Fermer le menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
-                <div class="conversations-list" id="conversationsList"></div>
+
+                <nav class="admin-nav">
+                    <button type="button" class="admin-nav-item is-active" data-tab="tableau">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Tableau de bord</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="demandes">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Demandes</span>
+                        <span class="nav-count" id="navNewCount">0</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="galerie">
+                        <i class="fa-solid fa-photo-film"></i>
+                        <span>Galerie</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="parametres">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Paramètres</span>
+                    </button>
+                </nav>
             </aside>
 
-            <main class="conversation-view" id="conversationView">
-                <div class="no-selection">
-                    <i class="fa-regular fa-comments"></i>
-                    <h3>Sélectionnez une demande client dans la liste</h3>
-                    <p>Vous pourrez voir ses coordonnées et lui répondre en direct.</p>
-                </div>
+            <!-- Contenu principal -->
+            <main class="admin-main">
+                <div id="adminToast" class="alert-box" style="display: none;" role="status" aria-live="polite"></div>
+
+                <!-- Onglet 1 : Tableau de bord -->
+                <section class="admin-tab-panel is-active" id="tab-tableau">
+                    <div class="panel-header">
+                        <div>
+                            <h1>Tableau de bord</h1>
+                            <p>Vue d'ensemble des demandes d'intervention reçues.</p>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" id="dashboardRefreshBtn">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Actualiser</span>
+                        </button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-card-label">Total reçues</span>
+                            <strong class="stat-card-value" id="statTotal">0</strong>
+                        </div>
+                        <div class="stat-card is-new">
+                            <span class="stat-card-label">Nouvelles</span>
+                            <strong class="stat-card-value" id="statNew">0</strong>
+                        </div>
+                        <div class="stat-card is-progress">
+                            <span class="stat-card-label">En cours</span>
+                            <strong class="stat-card-value" id="statProgress">0</strong>
+                        </div>
+                        <div class="stat-card is-done">
+                            <span class="stat-card-label">Traitées</span>
+                            <strong class="stat-card-value" id="statDone">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-card-head">
+                            <h2>Dernières demandes reçues</h2>
+                            <button type="button" class="btn btn-outline btn-sm" id="goToRequestsBtn">Tout voir</button>
+                        </div>
+                        <div id="recentRequestsList" class="requests-list"></div>
+                    </div>
+                </section>
+
+                <!-- Onglet 2 : Demandes d'intervention -->
+                <section class="admin-tab-panel" id="tab-demandes">
+                    <div class="panel-header">
+                        <div>
+                            <h1>Demandes d'intervention</h1>
+                            <p>Consultez, changez le statut, appelez, écrivez sur WhatsApp ou ouvrez la carte.</p>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" id="requestsRefreshBtn">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Actualiser</span>
+                        </button>
+                    </div>
+
+                    <div class="filter-bar" id="statusFilterBar">
+                        <button type="button" class="filter-btn is-active" data-status="Toutes">Toutes</button>
+                        <button type="button" class="filter-btn" data-status="Nouvelle">Nouvelles</button>
+                        <button type="button" class="filter-btn" data-status="En cours">En cours</button>
+                        <button type="button" class="filter-btn" data-status="Traitée">Traitées</button>
+                    </div>
+
+                    <div id="allRequestsList" class="requests-list"></div>
+                </section>
+
+                <!-- Onglet 3 : Galerie photos & vidéos -->
+                <section class="admin-tab-panel" id="tab-galerie">
+                    <div class="panel-header">
+                        <div>
+                            <h1>Galerie photos & vidéos</h1>
+                            <p>Ajoutez vos vraies réalisations (photos JPG/PNG/WebP ou vidéos courtes MP4/WebM max 45 Mo).</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h2>Ajouter une photo ou vidéo</h2>
+                        <form id="galleryUploadForm" class="admin-form" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="mediaTitle">Titre *</label>
+                                    <input type="text" id="mediaTitle" required placeholder="Ex: Pose chauffe-eau solaire Agoè">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mediaCategory">Catégorie *</label>
+                                    <select id="mediaCategory" required>
+                                        <option value="Chauffe-eau">Chauffe-eau</option>
+                                        <option value="Surpresseurs & Pompes">Surpresseurs & Pompes</option>
+                                        <option value="Forage & Piscine">Forage & Piscine</option>
+                                        <option value="Dépannage & Fuites">Dépannage & Fuites</option>
+                                        <option value="Installation neuve">Installation neuve</option>
+                                        <option value="Autres">Autres</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mediaDescription">Description (facultative)</label>
+                                <textarea id="mediaDescription" rows="2" placeholder="Courte explication du travail réalisé..."></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="mediaFile">Fichier photo ou vidéo * (max 45 Mo)</label>
+                                    <input type="file" id="mediaFile" required accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+                                </div>
+                                <div class="form-group form-check-wrap">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="mediaPublished" checked>
+                                        <span>Publier immédiatement sur le site</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="uploadMediaBtn">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span id="uploadBtnText">Envoyer dans la galerie</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-card-head">
+                            <h2>Médias enregistrés</h2>
+                            <button type="button" class="btn btn-outline btn-sm" id="galleryRefreshBtn">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Actualiser</span>
+                            </button>
+                        </div>
+                        <div id="adminGalleryGrid" class="admin-gallery-grid"></div>
+                    </div>
+                </section>
+
+                <!-- Onglet 4 : Paramètres -->
+                <section class="admin-tab-panel" id="tab-parametres">
+                    <div class="panel-header">
+                        <div>
+                            <h1>Paramètres</h1>
+                            <p>Informations de sécurité et changement de votre mot de passe.</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h2>Compte & Sécurité</h2>
+                        <p class="settings-info">Projet Supabase connecté : <strong>DR-PRESSION</strong> (isolé).</p>
+                        <p class="settings-info">Compte administrateur : <strong id="settingsAdminEmail"></strong></p>
+
+                        <form id="changePasswordForm" class="admin-form" style="margin-top: 1.25rem;" novalidate>
+                            <h3>Changer mon mot de passe</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="newPassword">Nouveau mot de passe (min. 8 caractères)</label>
+                                    <input type="password" id="newPassword" minlength="8" required autocomplete="new-password">
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmNewPassword">Confirmer le mot de passe</label>
+                                    <input type="password" id="confirmNewPassword" minlength="8" required autocomplete="new-password">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="changePwdBtn">
+                                <i class="fa-solid fa-key"></i>
+                                <span>Mettre à jour le mot de passe</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
 
+    <!-- Fenêtre de détails d'une demande -->
+    <div id="requestDetailModal" class="admin-modal" aria-hidden="true">
+        <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="reqModalTitle">
+            <div class="admin-modal-head">
+                <h2 id="reqModalTitle">Détails de la demande</h2>
+                <button type="button" class="admin-modal-close" id="closeRequestModal" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="requestModalBody" class="admin-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Fenêtre de modification d'un média -->
+    <div id="galleryEditModal" class="admin-modal" aria-hidden="true">
+        <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="editMediaTitleLabel">
+            <div class="admin-modal-head">
+                <h2 id="editMediaTitleLabel">Modifier le média</h2>
+                <button type="button" class="admin-modal-close" id="closeEditModal" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="galleryEditForm" class="admin-form">
+                <input type="hidden" id="editMediaId">
+                <div class="form-group">
+                    <label for="editMediaTitle">Titre *</label>
+                    <input type="text" id="editMediaTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editMediaCategory">Catégorie *</label>
+                    <select id="editMediaCategory" required>
+                        <option value="Chauffe-eau">Chauffe-eau</option>
+                        <option value="Surpresseurs & Pompes">Surpresseurs & Pompes</option>
+                        <option value="Forage & Piscine">Forage & Piscine</option>
+                        <option value="Dépannage & Fuites">Dépannage & Fuites</option>
+                        <option value="Installation neuve">Installation neuve</option>
+                        <option value="Autres">Autres</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editMediaDescription">Description</label>
+                    <textarea id="editMediaDescription" rows="3"></textarea>
+                </div>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="editMediaPublished">
+                    <span>Publié sur le site</span>
+                </label>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="cancelEditModal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="admin.js"></script>
 </body>
 </html>
